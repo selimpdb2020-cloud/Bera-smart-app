@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#14532d">
+<meta name="description" content="Bera Smart Rice — চালের ক্রয়, বিক্রয়, স্টক, বাকি-পাওনা ও ব্যবসার হিসাব।">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<title>Bera Smart Rice</title>
+<style>
+:root{--green:#14532d;--green2:#166534;--bg:#f4f7f4;--card:#fff;--ink:#17251b;--muted:#66756a;--line:#e1e9e2;--red:#b42318;--amber:#a15c07}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,"Noto Sans Bengali",sans-serif}
+header{background:linear-gradient(120deg,#14532d,#15803d);color:#fff;padding:18px 16px 16px;position:sticky;top:0;z-index:5;box-shadow:0 3px 12px #0002}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:42px;height:42px;border-radius:13px;background:#ffffff22;display:grid;place-items:center;font-size:23px}
+h1{font-size:20px;margin:0}header small{opacity:.85}.topline{display:flex;justify-content:space-between;align-items:center;gap:10px}
+nav{display:flex;gap:7px;overflow:auto;margin-top:15px;padding-bottom:2px}
+nav button{white-space:nowrap;border:1px solid #ffffff40;background:#ffffff18;color:white;border-radius:20px;padding:8px 12px;font-size:13px}
+nav button.active{background:#fff;color:var(--green);font-weight:700}
+main{max-width:1100px;margin:auto;padding:16px}.page{display:none}.page.active{display:block}
+h2{font-size:19px;margin:4px 0 13px}.muted{color:var(--muted);font-size:13px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:14px;box-shadow:0 2px 8px #10201008;margin-bottom:12px}
+.metric span{display:block;color:var(--muted);font-size:12px}.metric strong{display:block;font-size:22px;margin-top:5px}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.btn{border:0;border-radius:10px;padding:10px 13px;background:var(--green2);color:#fff;font-weight:650;font-size:14px;cursor:pointer}
+.btn.secondary{background:#e8f1e9;color:var(--green)}.btn.danger{background:#fff0ef;color:var(--red)}.btn.small{padding:7px 9px;font-size:12px}
+form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+label{font-size:13px;color:var(--muted);display:block}input,select,textarea{width:100%;margin-top:5px;border:1px solid #cfdacf;border-radius:9px;padding:10px;background:#fff;color:var(--ink);font:inherit;font-size:14px;min-width:0}
+textarea{min-height:70px;resize:vertical}.full{grid-column:1/-1}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:540px}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--muted);font-weight:650;background:#f8faf8}
+.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:11px}
+.pill{display:inline-block;border-radius:20px;padding:3px 8px;background:#e8f1e9;color:var(--green);font-size:11px}
+.notice{background:#fff8e8;border:1px solid #f3dfb4;color:#79500b;padding:11px;border-radius:11px;font-size:13px;margin:10px 0}
+.good{color:var(--green)}.bad{color:var(--red)}.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.empty{text-align:center;padding:24px;color:var(--muted)}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:24px 12px}
+@media(min-width:700px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}main{padding:22px}.card{padding:17px}}
+@media(max-width:430px){form{grid-template-columns:1fr}.full{grid-column:auto}.metric strong{font-size:19px}}
+</style></head>
+<body>
+<header><div class="topline"><div class="brand"><div class="logo">🌾</div><div><h1>Bera Smart Rice</h1><small>চালের ব্যবসা ব্যবস্থাপনা · বেড়া, পাবনা</small></div></div><button class="btn small secondary" onclick="backup()">ব্যাকআপ</button></div>
+<nav id="nav">
+<button class="active" data-page="home">ড্যাশবোর্ড</button><button data-page="purchase">ক্রয়</button><button data-page="sale">বিক্রয়</button><button data-page="stock">স্টক</button><button data-page="dues">বাকি-পাওনা</button><button data-page="suppliers">সরবরাহকারী</button><button data-page="orders">অনলাইন অর্ডার</button><button data-page="reports">AI বিশ্লেষণ</button><button data-page="settings">সেটিংস</button>
+</nav></header>
+<main>
+<section id="home" class="page active">
+<h2>আজকের ব্যবসার সারাংশ</h2><div class="grid" id="metrics"></div>
+<div class="card"><div class="row"><b>দ্রুত কাজ</b><span class="pill">একক ব্যবহারকারী</span></div><div class="actions"><button class="btn" onclick="show('purchase')">＋ চাল কিনুন</button><button class="btn" onclick="show('sale')">＋ চাল বিক্রি</button><button class="btn secondary" onclick="show('orders')">অর্ডার যোগ করুন</button></div></div>
+<div class="card"><b>স্টক সতর্কতা</b><div id="alerts" class="muted" style="margin-top:8px"></div></div>
+<div class="card"><b>সাম্প্রতিক লেনদেন</b><div id="recent" class="tablewrap" style="margin-top:10px"></div></div>
+<div class="notice">প্রথম ব্যবহারের আগে সেটিংস থেকে নমুনা ডেটা মুছে নিন। তথ্য এই ফোনের ব্রাউজারে সংরক্ষিত হয়; নিয়মিত JSON ব্যাকআপ রাখুন।</div>
+</section>
+<section id="purchase" class="page"><h2>চাল ক্রয় এন্ট্রি</h2><div class="card"><form id="purchaseForm">
+<label>তারিখ<input type="date" name="date" required></label><label>চালের ধরন<input name="rice" placeholder="যেমন: স্বর্ণা" required></label>
+<label>সরবরাহকারী<input name="supplier" placeholder="মিল/আড়তের নাম"></label><label>পরিমাণ (কেজি)<input type="number" name="qty" min=".01" step=".01" required></label>
+<label>প্রতি কেজি ক্রয়দর (৳)<input type="number" name="price" min="0" step=".01" required></label><label>পরিবহন/অন্যান্য (৳)<input type="number" name="extra" min="0" step=".01" value="0"></label>
+<label>পরিশোধ (৳)<input type="number" name="paid" min="0" step=".01" value="0"></label><label>নোট<input name="note" placeholder="ঐচ্ছিক"></label>
+<div class="full"><button class="btn" type="submit">ক্রয় সংরক্ষণ করুন</button></div></form></div><div class="card"><b>ক্রয়ের ইতিহাস</b><div id="purchaseTable" class="tablewrap" style="margin-top:10px"></div></div></section>
+<section id="sale" class="page"><h2>চাল বিক্রয় এন্ট্রি</h2><div class="card"><form id="saleForm">
+<label>তারিখ<input type="date" name="date" required></label><label>চালের ধরন<select name="rice" id="saleRice" required></select></label>
+<label>ক্রেতার নাম<input name="customer" placeholder="নাম/দোকান"></label><label>বিক্রির ধরন<select name="kind"><option>খুচরা</option><option>পাইকারি</option></select></label>
+<label>পরিমাণ (কেজি)<input type="number" name="qty" min=".01" step=".01" required></label><label>প্রতি কেজি বিক্রয়দর (৳)<input type="number" name="price" min="0" step=".01" required></label>
+<label>নগদ/পরিশোধ (৳)<input type="number" name="paid" min="0" step=".01" value="0"></label><label>মোবাইল<input name="phone" placeholder="ঐচ্ছিক"></label>
+<div class="full"><button class="btn" type="submit">বিক্রয় সংরক্ষণ করুন</button></div></form></div><div class="card"><b>বিক্রয়ের ইতিহাস</b><div id="saleTable" class="tablewrap" style="margin-top:10px"></div></div></section>
+<section id="stock" class="page"><h2>চালের স্টক ও মূল্য</h2><div class="card"><form id="priceForm"><label>চালের নাম<input name="rice" placeholder="চালের নাম" required></label><label>খুচরা দর (৳/কেজি)<input type="number" name="retail" min="0" step=".01" required></label><label>পাইকারি দর (৳/কেজি)<input type="number" name="wholesale" min="0" step=".01" required></label><label>সতর্কতা সীমা (কেজি)<input type="number" name="min" min="0" step=".01" value="50"></label><div class="full"><button class="btn">চাল/দর যোগ বা আপডেট</button></div></form></div><div id="stockTable" class="tablewrap"></div></section>
+<section id="dues" class="page"><h2>বাকি ও পাওনা হিসাব</h2><div class="grid" id="dueMetrics"></div><div class="card"><b>বাকি আদায় / সরবরাহকারীকে পরিশোধ</b><form id="paymentForm" style="margin-top:10px"><label>ধরন<select name="type"><option value="customer">ক্রেতার কাছ থেকে আদায়</option><option value="supplier">সরবরাহকারীকে পরিশোধ</option></select></label><label>নাম<input name="name" required></label><label>পরিমাণ (৳)<input name="amount" type="number" min=".01" step=".01" required></label><label>তারিখ<input name="date" type="date" required></label><div class="full"><button class="btn">পেমেন্ট সংরক্ষণ</button></div></form></div><div class="card"><b>বাকি লেনদেন</b><div id="dueTable" class="tablewrap" style="margin-top:10px"></div></div></section>
+<section id="suppliers" class="page"><h2>সরবরাহকারী ও দর তুলনা</h2><div class="card"><form id="supplierForm"><label>সরবরাহকারীর নাম<input name="name" required></label><label>এলাকা<input name="area" placeholder="বেড়া/পাবনা"></label><label>চালের ধরন<input name="rice" required></label><label>দর (৳/কেজি)<input name="price" type="number" min="0" step=".01" required></label><label>পরিবহন (৳/কেজি)<input name="transport" type="number" min="0" step=".01" value="0"></label><label>ফোন<input name="phone"></label><div class="full"><button class="btn">দর সংরক্ষণ</button></div></form></div><div id="supplierTable" class="tablewrap"></div></section>
+<section id="orders" class="page"><h2>অনলাইন অর্ডার ও ডেলিভারি</h2><div class="card"><form id="orderForm"><label>অর্ডারের তারিখ<input name="date" type="date" required></label><label>ক্রেতার নাম<input name="customer" required></label><label>মোবাইল<input name="phone"></label><label>চালের ধরন<input name="rice" required></label><label>পরিমাণ (কেজি)<input name="qty" type="number" min=".01" step=".01" required></label><label>মোট টাকা (৳)<input name="total" type="number" min="0" step=".01" required></label><label>ডেলিভারি ঠিকানা<input name="address"></label><label>অবস্থা<select name="status"><option>নতুন</option><option>নিশ্চিত</option><option>পাঠানো হয়েছে</option><option>সম্পন্ন</option><option>বাতিল</option></select></label><div class="full"><button class="btn">অর্ডার সংরক্ষণ</button></div></form></div><div id="orderTable" class="tablewrap"></div><p class="muted">এটি অর্ডার রেকর্ড ও ডেলিভারি স্ট্যাটাস রাখে। সরাসরি ওয়েবসাইট/WhatsApp থেকে অর্ডার আনতে পরবর্তী পর্যায়ে অনলাইন সার্ভার সংযোগ লাগবে।</p></section>
+<section id="reports" class="page"><h2>AI-ধাঁচের লাভ-ক্ষতি বিশ্লেষণ</h2><div id="analysis"></div><div class="notice">এটি অফলাইনে চলা নিয়মভিত্তিক ব্যবসায়িক বিশ্লেষণ—ক্লাউড AI নয়। ভবিষ্যতে নিরাপদ সার্ভার ও AI API যুক্ত করতে হবে। হিসাবের নির্ভুলতা নির্ভর করবে সঠিক এন্ট্রির ওপর।</div></section>
+<section id="settings" class="page"><h2>ডেটা ও সেটিংস</h2><div class="card"><b>ডেটা ব্যাকআপ</b><p class="muted">আপনার তথ্য এই ব্রাউজারের local storage-এ থাকে। ফোন/ব্রাউজার বদলালে JSON ব্যাকআপ নিয়ে Restore করুন।</p><div class="actions"><button class="btn" onclick="backup()">JSON ব্যাকআপ ডাউনলোড</button><label class="btn secondary" style="display:inline-block">ব্যাকআপ Restore<input type="file" accept=".json,application/json" onchange="restore(event)" style="display:none"></label></div></div><div class="card"><b>ডেমো ডেটা</b><p class="muted">নমুনা ডেটা মুছে নিজের ব্যবসার হিসাব শুরু করুন। এই কাজ ফিরিয়ে আনা যাবে না—আগে ব্যাকআপ নিন।</p><button class="btn danger" onclick="clearData()">সব ডেটা মুছুন</button></div><div class="card"><b>বাস্তব সংস্করণে যাওয়ার আগে</b><ul class="muted"><li>ক্লাউড ডেটাবেজ ও লগইন</li><li>স্বয়ংক্রিয় অনলাইন অর্ডার সংযোগ</li><li>নিয়মিত ক্লাউড ব্যাকআপ</li><li>কর্মচারী/মালিকের অনুমতি ব্যবস্থা (প্রয়োজনে)</li></ul></div></section>
+<footer>Bera Smart Rice · অফলাইন-সক্ষম সংস্করণ ১.১ · নিয়মিত ব্যাকআপ রাখুন</footer>
+</main>
+<script>
+const KEY='bera_smart_rice_v1';
+const today=()=>new Date().toISOString().slice(0,10);
+let db;
+const demo=()=>({products:[
+{name:'স্বর্ণা',stock:400,avg:48,retail:52,wholesale:50,min:50},
+{name:'পাইজাম',stock:350,avg:55,retail:60,wholesale:58,min:50},
+{name:'নাজিরশাইল',stock:250,avg:70,retail:76,wholesale:73,min:40}],
+purchases:[{date:today(),rice:'স্বর্ণা',supplier:'নমুনা চালকল',qty:400,price:48,extra:0,paid:19200},{date:today(),rice:'পাইজাম',supplier:'নমুনা আড়ত',qty:350,price:55,extra:0,paid:19250},{date:today(),rice:'নাজিরশাইল',supplier:'নমুনা চালকল',qty:250,price:70,extra:0,paid:17500}],
+sales:[],suppliers:[{name:'নমুনা চালকল',area:'বেড়া, পাবনা',rice:'স্বর্ণা',price:48,transport:0,phone:''},{name:'নমুনা আড়ত',area:'বেড়া',rice:'পাইজাম',price:55,transport:0,phone:''}],
+payments:[],orders:[]});
+function load(){try{db=JSON.parse(localStorage.getItem(KEY))||demo()}catch(e){db=demo()}if(!db.products)db=demo()}
+function save(){localStorage.setItem(KEY,JSON.stringify(db));render()}
+const money=n=>'৳'+Number(n||0).toLocaleString('en-BD',{maximumFractionDigits:2});
+const num=n=>Number(n||0);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function show(id){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===id));window.scrollTo(0,0);render()}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.page));
+function table(headers,rows){if(!rows.length)return '<div class="empty">এখনো কোনো তথ্য নেই</div>';return '<div class="tablewrap"><table><thead><tr>'+headers.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'}
+function sum(arr,fn){return arr.reduce((a,x)=>a+fn(x),0)}
+function costFor(rice){let p=db.products.find(x=>x.name===rice);return p?num(p.avg):0}
+function metrics(){
+ let stockVal=sum(db.products,p=>p.stock*p.avg),sales=sum(db.sales,s=>s.qty*s.price),cost=sum(db.sales,s=>s.qty*costFor(s.rice)),gross=sales-cost;
+ let custDue=sum(db.sales,s=>Math.max(0,s.qty*s.price-s.paid))-sum(db.payments.filter(p=>p.type==='customer'),p=>p.amount);
+ let supDue=sum(db.purchases,p=>Math.max(0,p.qty*p.price+p.extra-p.paid))-sum(db.payments.filter(p=>p.type==='supplier'),p=>p.amount);
+ return {stockVal,sales,gross,custDue,supDue};
+}
+function render(){
+ let m=metrics();
+ document.getElementById('metrics').innerHTML=[['স্টকের আনুমানিক মূল্য',money(m.stockVal)],['মোট বিক্রি',money(m.sales)],['বিক্রির মোট মার্জিন',money(m.gross)],['ক্রেতার বাকি',money(m.custDue)]].map(x=>`<div class="card metric"><span>${x[0]}</span><strong>${x[1]}</strong></div>`).join('');
+ let low=db.products.filter(p=>p.stock<=p.min);document.getElementById('alerts').innerHTML=low.length?low.map(p=>`<p class="bad">⚠ ${esc(p.name)}: ${p.stock} কেজি (সতর্কতা সীমা ${p.min} কেজি)</p>`).join(''):'সব চালের স্টক নির্ধারিত সীমার ওপরে আছে।';
+ let recent=[...db.sales.map(x=>({...x,type:'বিক্রি'})),...db.purchases.map(x=>({...x,type:'ক্রয়'}))].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,6);
+ document.getElementById('recent').innerHTML=table(['তারিখ','ধরন','চাল','পরিমাণ','টাকা'],recent.map(x=>[esc(x.date),x.type,esc(x.rice),x.qty+' কেজি',money(x.qty*x.price)]));
+ document.getElementById('purchaseTable').innerHTML=table(['তারিখ','চাল','সরবরাহকারী','কেজি','দর','মোট'],db.purchases.slice().reverse().map(x=>[x.date,esc(x.rice),esc(x.supplier),x.qty,money(x.price),money(x.qty*x.price+x.extra)]));
+ document.getElementById('saleTable').innerHTML=table(['তারিখ','চাল','ক্রেতা','ধরন','কেজি','দর','মোট','বাকি'],db.sales.slice().reverse().map(x=>[x.date,esc(x.rice),esc(x.customer),x.kind,x.qty,money(x.price),money(x.qty*x.price),money(Math.max(0,x.qty*x.price-x.paid))]));
+ document.getElementById('stockTable').innerHTML=table(['চাল','স্টক কেজি','গড় ক্রয়দর','খুচরা দর','পাইকারি দর','মূল্য'],db.products.map(p=>[esc(p.name),p.stock,money(p.avg),money(p.retail),money(p.wholesale),money(p.stock*p.avg)]));
+ document.getElementById('saleRice').innerHTML=db.products.map(p=>`<option>${esc(p.name)}</option>`).join('');
+ document.getElementById('dueMetrics').innerHTML=[['ক্রেতার কাছ থেকে পাওনা',money(m.custDue)],['সরবরাহকারীকে দেনা',money(m.supDue)]].map(x=>`<div class="card metric"><span>${x[0]}</span><strong>${x[1]}</strong></div>`).join('');
+ let dueRows=[...db.sales.filter(x=>x.qty*x.price>x.paid).map(x=>[x.customer,'ক্রেতার বাকি',money(x.qty*x.price-x.paid)]),...db.purchases.filter(x=>x.qty*x.price+x.extra>x.paid).map(x=>[x.supplier,'সরবরাহকারীকে দেনা',money(x.qty*x.price+x.extra-x.paid)])];
+ document.getElementById('dueTable').innerHTML=table(['নাম','ধরন','বাকি'],dueRows);
+ document.getElementById('supplierTable').innerHTML=table(['সরবরাহকারী','এলাকা','চাল','দর','পরিবহন','মোট পৌঁছানো দর','ফোন'],db.suppliers.slice().sort((a,b)=>(a.price+a.transport)-(b.price+b.transport)).map(x=>[esc(x.name),esc(x.area),esc(x.rice),money(x.price),money(x.transport),money(x.price+x.transport),esc(x.phone)]));
+ document.getElementById('orderTable').innerHTML=table(['তারিখ','ক্রেতা','চাল','কেজি','মোট','অবস্থা','ঠিকানা'],db.orders.slice().reverse().map(x=>[x.date,esc(x.customer),esc(x.rice),x.qty,money(x.total),`<span class="pill">${esc(x.status)}</span>`,esc(x.address)]));
+ renderAnalysis();
+}
+function renderAnalysis(){
+ let m=metrics(),by={};db.sales.forEach(s=>{by[s.rice]=(by[s.rice]||0)+s.qty*s.price});
+ let best=Object.entries(by).sort((a,b)=>b[1]-a[1])[0];
+ let txt=[];
+ txt.push(`<div class="card"><b>আনুমানিক বিক্রয় মার্জিন</b><div style="font-size:25px;margin:8px 0" class="${m.gross>=0?'good':'bad'}">${money(m.gross)}</div><span class="muted">বিক্রয় − বিক্রিত পণ্যের আনুমানিক গড় ক্রয়মূল্য। এটি পরিচালন খরচ বাদ দেওয়ার আগের হিসাব।</span></div>`);
+ txt.push(`<div class="card"><b>ব্যবসার পরামর্শ</b><ul class="muted">${best?`<li>বিক্রয়মূল্যে এগিয়ে: ${esc(best[0])} (${money(best[1])})। এই চালের স্টক ও মার্জিন নজরে রাখুন।`:'<li>বিক্রির তথ্য যোগ হলে কোন চাল বেশি বিক্রি হচ্ছে দেখা যাবে।'} </li><li>কম স্টকের চাল আগে পুনরায় অর্ডার করুন; একসঙ্গে অতিরিক্ত মজুত করবেন না।</li><li>প্রতি সরবরাহকারীর দর + পরিবহন যোগ করে তুলনা করুন।</li><li>বাকি বিক্রি নিয়ন্ত্রণ করুন; নতুন ক্রেতাকে সীমিত বাকিতে দিন।</li><li>সপ্তাহে একবার হাতে গুনে স্টক ও অ্যাপের স্টক মিলিয়ে নিন।</li></ul></div>`);
+ txt.push(`<div class="card"><b>স্টকভিত্তিক পরামর্শ</b>${db.products.map(p=>`<p>${esc(p.name)}: ${p.stock} কেজি — ${p.stock<=p.min?'<span class="bad">পুনরায় সংগ্রহ বিবেচনা করুন</span>':'<span class="good">স্টক স্বাভাবিক</span>'}</p>`).join('')}</div>`);
+ document.getElementById('analysis').innerHTML=txt.join('');
+}
+function bindForm(id,fn){document.getElementById(id).addEventListener('submit',e=>{e.preventDefault();let o=Object.fromEntries(new FormData(e.target).entries());fn(o);e.target.reset();e.target.querySelectorAll('input[type=date]').forEach(x=>x.value=today());save();alert('তথ্য সংরক্ষণ হয়েছে।')})}
+bindForm('purchaseForm',o=>{let qty=num(o.qty),price=num(o.price),extra=num(o.extra),paid=num(o.paid);if(paid>qty*price+extra){alert('পরিশোধ মোট বিলের বেশি হতে পারবে না');return}let p=db.products.find(x=>x.name===o.rice);if(!p){p={name:o.rice,stock:0,avg:price,retail:price*1.08,wholesale:price*1.04,min:50};db.products.push(p)}let old=p.stock;p.avg=((old*p.avg)+(qty*price+extra))/(old+qty);p.stock+=qty;db.purchases.push({...o,qty,price,extra,paid});if(o.supplier&&!db.suppliers.some(s=>s.name===o.supplier))db.suppliers.push({name:o.supplier,area:'',rice:o.rice,price,transport:0,phone:''})});
+bindForm('saleForm',o=>{let p=db.products.find(x=>x.name===o.rice),qty=num(o.qty),price=num(o.price),paid=num(o.paid);if(!p||qty>p.stock){alert('পর্যাপ্ত স্টক নেই। স্টক: '+(p?p.stock:0)+' কেজি');return}if(paid>qty*price){alert('পরিশোধ মোট বিলের বেশি');return}p.stock-=qty;db.sales.push({...o,qty,price,paid})});
+bindForm('priceForm',o=>{let p=db.products.find(x=>x.name===o.rice);if(p){p.retail=num(o.retail);p.wholesale=num(o.wholesale);p.min=num(o.min)}else db.products.push({name:o.rice,stock:0,avg:0,retail:num(o.retail),wholesale:num(o.wholesale),min:num(o.min)})});
+bindForm('supplierForm',o=>db.suppliers.push({...o,price:num(o.price),transport:num(o.transport)}));
+bindForm('orderForm',o=>db.orders.push({...o,qty:num(o.qty),total:num(o.total)}));
+bindForm('paymentForm',o=>db.payments.push({...o,amount:num(o.amount)}));
+function backup(){let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='bera-smart-rice-backup-'+today()+'.json';a.click();URL.revokeObjectURL(a.href)}
+function restore(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!x.products||!x.sales||!x.purchases)throw Error();db=x;save();alert('ব্যাকআপ Restore হয়েছে')}catch(err){alert('ফাইলটি সঠিক Bera Smart Rice ব্যাকআপ নয়')}};r.readAsText(f)}
+function clearData(){if(confirm('সব তথ্য স্থায়ীভাবে মুছে যাবে। আগে ব্যাকআপ নিয়েছেন?')){db={products:[],purchases:[],sales:[],suppliers:[],payments:[],orders:[]};save()}}
+load();document.querySelectorAll('input[type=date]').forEach(x=>x.value=today());render();
+
+// Offline PWA: প্রথমবার অনলাইনে খুলে সম্পূর্ণ লোড হতে দিন।
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(err => console.warn('Offline setup:', err));
+  });
+}
+</script></body></html>
